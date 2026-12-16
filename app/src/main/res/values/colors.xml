@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Delta palette (from gpupload) -->
+    <color name="delta_background">#050507</color>
+    <color name="delta_surface">#0B0B0D</color>
+    <color name="delta_surface_variant">#0B0A16</color>
+    <color name="delta_surface_elevated">#141416</color>
+    <color name="delta_surface_container">#111113</color>
+    <color name="delta_surface_high">#151518</color>
+    <color name="delta_surface_highest">#1A1B1F</color>
+    <color name="delta_outline">#1C1C21</color>
+    <color name="delta_outline_variant">#2A2A30</color>
+    <color name="delta_bar_tint">#07070A</color>
+    <color name="delta_primary">#1FBF8C</color>
+    <color name="delta_primary_bright">#7CFFD6</color>
+    <color name="delta_primary_soft">#3DEBB0</color>
+    <color name="delta_on_primary">#00201A</color>
+    <color name="delta_primary_container">#10352B</color>
+    <color name="delta_on_primary_container">#7CFFD6</color>
+    <color name="delta_secondary">#E08A2E</color>
+    <color name="delta_on_secondary">#2A1805</color>
+    <color name="delta_secondary_container">#3A2408</color>
+    <color name="delta_on_secondary_container">#FFD9A0</color>
+    <color name="delta_tertiary">#2E8FE0</color>
+    <color name="delta_on_tertiary">#001B36</color>
+    <color name="delta_tertiary_container">#0F2A44</color>
+    <color name="delta_on_tertiary_container">#7FD4FF</color>
+    <color name="delta_error">#EC2E4E</color>
+    <color name="delta_on_error">#3A0008</color>
+    <color name="delta_error_container">#5C1220</color>
+    <color name="delta_on_error_container">#FF7A5C</color>
+    <color name="delta_on_surface">#FFF8EA</color>
+    <color name="delta_on_surface_muted">#8F8B85</color>
+    <color name="delta_on_surface_faint">#5A595B</color>
+    <color name="colorBlack">#000000</color>
+    <color name="colorWhite">#FFFFFF</color>
+    <color name="ic_launcher_background">#050507</color>
+    <color name="remotetail_accent">#1FBF8C</color>
+</resources>

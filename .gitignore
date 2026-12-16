@@ -1,0 +1,25 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+app/build/
+build/
+*.apk
+*.aab
+
+# Local per-node registry with live tokens — never commit
+skill/references/nodes.yaml
+
+# Signing material - never commit
+app/signing_cert.p12
+*.jks
+*.keystore
+
+# Local agent working notes - not part of the public repo
+.hermes/

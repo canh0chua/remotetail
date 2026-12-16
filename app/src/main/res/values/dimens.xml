@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="delta_corner_small">16dp</dimen>
+    <dimen name="delta_corner_medium">22dp</dimen>
+    <dimen name="delta_corner_large">28dp</dimen>
+    <dimen name="delta_corner_xlarge">32dp</dimen>
+    <dimen name="delta_padding_screen">16dp</dimen>
+    <dimen name="delta_padding_card">16dp</dimen>
+    <dimen name="delta_spacing">8dp</dimen>
+</resources>

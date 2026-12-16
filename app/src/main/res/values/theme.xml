@@ -1,0 +1,81 @@
+<resources>
+    <style name="AppTheme" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="windowNoTitle">true</item>
+        <item name="android:fontFamily">@font/delta_ui</item>
+        <item name="fontFamily">@font/delta_ui</item>
+
+        <item name="colorPrimary">@color/delta_primary</item>
+        <item name="colorOnPrimary">@color/delta_on_primary</item>
+        <item name="colorPrimaryContainer">@color/delta_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/delta_on_primary_container</item>
+
+        <item name="colorSecondary">@color/delta_secondary</item>
+        <item name="colorOnSecondary">@color/delta_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/delta_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/delta_on_secondary_container</item>
+
+        <item name="colorTertiary">@color/delta_tertiary</item>
+        <item name="colorOnTertiary">@color/delta_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/delta_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/delta_on_tertiary_container</item>
+
+        <item name="colorError">@color/delta_error</item>
+        <item name="colorOnError">@color/delta_on_error</item>
+        <item name="colorErrorContainer">@color/delta_error_container</item>
+        <item name="colorOnErrorContainer">@color/delta_on_error_container</item>
+
+        <item name="colorSurface">@color/delta_surface</item>
+        <item name="colorOnSurface">@color/delta_on_surface</item>
+        <item name="colorSurfaceVariant">@color/delta_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/delta_on_surface_muted</item>
+        <item name="colorOutline">@color/delta_outline</item>
+        <item name="colorOutlineVariant">@color/delta_outline_variant</item>
+        <item name="colorSurfaceContainerLowest">@color/delta_background</item>
+        <item name="colorSurfaceContainerLow">@color/delta_surface</item>
+        <item name="colorSurfaceContainer">@color/delta_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/delta_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/delta_surface_highest</item>
+        <item name="colorSurfaceBright">@color/delta_surface_highest</item>
+        <item name="colorSurfaceDim">@color/delta_background</item>
+
+        <item name="android:windowBackground">@color/delta_background</item>
+        <item name="android:colorBackground">@color/delta_background</item>
+        <item name="android:statusBarColor">@color/delta_bar_tint</item>
+        <item name="android:navigationBarColor">@color/delta_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <style name="ShapeAppearance.Delta.Small" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+    <style name="ShapeAppearance.Delta.Medium" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">22dp</item>
+    </style>
+    <style name="ShapeAppearance.Delta.Large" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">28dp</item>
+    </style>
+
+    <style name="TextAppearance.Delta.TitleLarge" parent="">
+        <item name="android:fontFamily">@font/delta_ui</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:lineHeight">26sp</item>
+        <item name="android:textColor">@color/delta_on_surface</item>
+    </style>
+    <style name="TextAppearance.Delta.BodyMedium" parent="">
+        <item name="android:fontFamily">@font/delta_ui</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:lineHeight">18sp</item>
+        <item name="android:textColor">@color/delta_on_surface</item>
+    </style>
+    <style name="TextAppearance.Delta.LabelSmall" parent="">
+        <item name="android:fontFamily">@font/delta_ui</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:lineHeight">14sp</item>
+        <item name="android:letterSpacing">0.05</item>
+        <item name="android:textColor">@color/delta_on_surface_muted</item>
+    </style>
+</resources>

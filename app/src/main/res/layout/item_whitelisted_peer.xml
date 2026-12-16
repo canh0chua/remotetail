@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:layout_marginBottom="4dp"
+    android:padding="8dp"
+    android:background="@color/delta_surface_container"
+    android:gravity="center_vertical">
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/peer_text"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="100.100.6.7"
+        android:textSize="13sp"
+        android:textColor="@color/delta_on_surface"
+        android:fontFamily="@font/delta_num"
+        android:ellipsize="end"
+        android:singleLine="true"
+        android:maxLines="1" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/remove_button"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/remotetail_whitelist_remove"
+        android:textSize="12sp"
+        app:iconTint="@color/delta_error"
+        android:textColor="@color/delta_error" />
+</LinearLayout>

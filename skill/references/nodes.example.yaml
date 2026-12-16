@@ -1,0 +1,11 @@
+# RemoteTail node registry — fill in manually.
+# Copy this file to nodes.yaml (gitignored) and replace placeholders.
+nodes:
+  - name: <node-name>
+    host: <tailscale-ip>
+    port: 5555
+    token: <FILL ME IN>
+    notes: "<device model>"
+    # Optional: LAN addresses learned via `hello`; refreshed automatically on each Tailscale connect.
+    wifi_hosts: [192.168.1.42]
+    wifi_seen: 2026-12-15
