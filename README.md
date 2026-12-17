@@ -4,6 +4,8 @@ RemoteTail turns an Android phone into a private, token-authenticated shell host
 
 It is built for people who administer Android devices they own or manage and want one small, auditable channel to do it from anywhere Tailscale reaches — including older phones without native ADB-over-Wi-Fi.
 
+**Task-oriented walkthroughs** live in [`docs/`](docs/README.md): using RemoteTail as an adb-debugging substitute, deploying an APK, driving the on-device UI, and day-to-day device admin over the tailnet.
+
 <p align="center">
   <img src="docs/screenshots/dashboard.jpg" alt="RemoteTail dashboard: server switch, keep-awake, bind addresses, and live activity log" width="320">
 </p>
@@ -88,7 +90,7 @@ The skill documents the connection policy (RemoteTail first, adb only as fallbac
 ```
 app/                     the Android app (Kotlin/Java, Material 3 "Delta" dark theme)
 skill/                   agent skill: RT01 client scripts, runbooks, references
-docs/screenshots/        app screenshots used in this README
+docs/                    how-to guides + screenshots (docs/screenshots/)
 rt_client.py             standalone RT01 client (env/argv credentials)
 push_latest.py           build-verify-push helper for the debug APK
 ```
