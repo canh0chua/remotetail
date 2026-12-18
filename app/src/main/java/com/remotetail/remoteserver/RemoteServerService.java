@@ -292,7 +292,8 @@ public class RemoteServerService extends Service implements RemoteServer.Listene
             applyKeepAwake(this);
             registerTailscaleWatch();
             startForegroundCompat(buildNotification(
-                    "Listening on " + bindLabel(scope) + " :" + port));
+                    "Listening on " + bindLabel(scope) + " :" + port
+                            + (DozeWatch.dozeRisk(this) ? " [doze: auth may stall]" : "")));
         } catch (Exception e) {
             Log.e(TAG, "server failed to start", e);
             sLastError                = "Could not bind: " + e.getMessage();

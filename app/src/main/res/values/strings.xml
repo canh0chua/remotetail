@@ -21,6 +21,11 @@
     <string name="remotetail_notification_title">RemoteTail is listening</string>
     <string name="remotetail_notification_ui_on">UI control on</string>
     <string name="remotetail_notification_keep_awake">Keep-awake on</string>
+
+    <!-- Doze standoff banner (RemoteFragment + DozeWatch): deep doze freezes
+         the process so RT01 auth goes silent while TCP still accepts, which
+         reads exactly like a pending whitelist prompt. -->
+    <string name="remotetail_doze_banner">Doze risk: auth may go silent while screen is off. Tap to allow battery optimization exemption.</string>
     <string name="remotetail_local_network_denied">Local network access is blocked for RemoteTail. Allow it in the prompt, or in Settings &gt; Apps &gt; RemoteTail &gt; Permissions &gt; Local network, then turn the server on again.</string>
     <string name="remotetail_notifications_denied">Notifications are off for RemoteTail. Enable notifications in Settings > Apps > RemoteTail > Notifications.</string>
     <string name="remotetail_status_listening">Listening</string>

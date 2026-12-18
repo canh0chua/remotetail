@@ -40,6 +40,13 @@
 
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+    <!-- Doze standoff: lets the app open the system "Allow battery
+         optimization exemption" dialog (DozeWatch.requestExemption).
+         A deep-doze device accepts RT01 TCP connects but the frozen
+         process never runs the accept loop, which is byte-identical to
+         the whitelist-prompt silence; the exemption is the real fix. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"

@@ -25,6 +25,7 @@ import com.google.android.material.textview.MaterialTextView;
 
 import com.remotetail.R;
 import com.remotetail.dialogs.RemoteTailSettingsDialog;
+import com.remotetail.remoteserver.DozeWatch;
 import com.remotetail.remoteserver.NetworkInterceptor;
 import com.remotetail.remoteserver.RemoteConfig;
 import com.remotetail.remoteserver.RemoteEventLog;
@@ -241,6 +242,22 @@ public class RemoteFragment extends Fragment implements RemoteEventLog.Listener 
             }
         });
 
+        // Doze standoff: a deep-doze device accepts RT01 TCP connects but the
+        // frozen process never runs the accept loop, so framed auth attempts
+        // go silent and read exactly like a pending whitelist prompt. Surface
+        // the risk on the main screen with a one-tap path to the system
+        // battery-optimization dialog instead of letting operators debug the
+        // wrong layer. Disappears once keep-awake is on or the exemption is
+        // granted (both clear DozeWatch.dozeRisk()).
+        boolean dozeRisk = listening && DozeWatch.dozeRisk(context);
+        if (dozeRisk) {
+            mErrorText.setText(R.string.remotetail_doze_banner);
+            mErrorText.setVisibility(View.VISIBLE);
+            mErrorText.setOnClickListener(v -> DozeWatch.requestExemption(context));
+        } else {
+            mErrorText.setOnClickListener(null);
+        }
+
         int port = RemoteConfig.port(context);
         if (listening) {
             mStatusText.setText(getString(R.string.remote_status_listening, bindLabel()) + " (on)");
@@ -258,7 +275,11 @@ public class RemoteFragment extends Fragment implements RemoteEventLog.Listener 
             mUptimeText.setText(String.format(java.util.Locale.US, "Uptime %d:%02d:%02d \u00b7 Clients %d",
                     hours, mins, secs, RemoteServerService.clientCount()));
             mUptimeText.setVisibility(View.VISIBLE);
-            mErrorText.setVisibility(View.GONE);
+            // Keep the doze-risk banner visible while listening; only the
+            // generic error line is cleared here.
+            if (!dozeRisk) {
+                mErrorText.setVisibility(View.GONE);
+            }
             mLogView.postDelayed(this::refreshStatus, 1000);
         } else {
             mStatusText.setText("Not running (off)");
