@@ -90,12 +90,45 @@
         android:layout_width="0dp" android:layout_height="match_parent"
         android:layout_weight="1" android:orientation="vertical">
 
+
+    <!-- Latest line, pinned card above the log. -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/latest_card"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginBottom="4dp"
+        app:cardCornerRadius="16dp" app:cardElevation="0dp" app:strokeColor="@color/delta_primary" app:strokeWidth="1dp" app:shapeAppearanceOverlay="@style/ShapeAppearance.Delta.Large"
+        app:cardBackgroundColor="@color/delta_surface_container">
+      <androidx.constraintlayout.widget.ConstraintLayout
+          android:layout_width="match_parent" android:layout_height="wrap_content"
+          android:padding="12dp">
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/latest_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            app:layout_constraintTop_toTopOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+            android:fontFamily="@font/delta_ui" android:textSize="11sp" android:textAllCaps="true" android:letterSpacing="0.1"
+            android:text="Latest" android:textColor="@color/delta_primary_bright"/>
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/latest_line" android:layout_width="0dp" android:layout_height="wrap_content"
+            app:layout_constraintTop_toBottomOf="@id/latest_label" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:layout_marginTop="4dp"
+            android:fontFamily="@font/delta_num" android:textIsSelectable="true" android:textSize="12sp" android:lineSpacingMultiplier="1.1"
+            android:textColor="@color/delta_on_surface" android:text="No activity yet" android:ellipsize="end" android:maxLines="3"/>
+      </androidx.constraintlayout.widget.ConstraintLayout>
+    </com.google.android.material.card.MaterialCardView>
+
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:gravity="center_vertical"
         android:layout_marginBottom="0dp">
       <com.google.android.material.textview.MaterialTextView
           android:layout_width="wrap_content" android:layout_height="wrap_content"
           android:text="Activity log" android:textSize="15sp" android:textStyle="bold" android:fontFamily="@font/delta_ui" android:textColor="@color/delta_on_surface"/>
+      <com.google.android.material.textview.MaterialTextView
+          android:id="@+id/new_lines_chip" android:layout_width="wrap_content" android:layout_height="wrap_content"
+          android:layout_marginEnd="8dp" android:paddingHorizontal="10dp" android:paddingVertical="4dp"
+          android:fontFamily="@font/delta_ui" android:textSize="11sp" android:textAllCaps="true" android:letterSpacing="0.1"
+          android:textColor="@color/delta_primary_bright" android:text="New"
+          android:visibility="gone"
+          android:background="@color/delta_primary" android:gravity="center"/>
       <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
       <com.google.android.material.button.MaterialButton
           android:id="@+id/clear_button" style="?attr/materialIconButtonFilledTonalStyle"

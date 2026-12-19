@@ -18,6 +18,7 @@ import androidx.fragment.app.Fragment;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import android.widget.FrameLayout;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.switchmaterial.SwitchMaterial;
@@ -61,6 +62,10 @@ public class RemoteFragment extends Fragment implements RemoteEventLog.Listener 
     private String mPendingPeer;
     private RecyclerView mLogView;
     private LogAdapter mLogAdapter;
+    private MaterialTextView mLatestLine;
+    private MaterialTextView mNewLinesChip;
+    private int mNewLineCount;
+    private boolean mIsAtTop = true;
 
     private final RemoteEventLog.Listener mEventRelay = new RemoteEventLog.Listener() {
         @Override
@@ -119,11 +124,41 @@ public class RemoteFragment extends Fragment implements RemoteEventLog.Listener 
         mAllowButton = view.findViewById(R.id.allow_button);
         mDenyButton = view.findViewById(R.id.deny_button);
         mLogView = view.findViewById(R.id.log_view);
+        mLatestLine = view.findViewById(R.id.latest_line);
+        mNewLinesChip = view.findViewById(R.id.new_lines_chip);
 
         mLogAdapter = new LogAdapter();
-        mLogView.setLayoutManager(new LinearLayoutManager(requireContext()));
+        LinearLayoutManager layout = new LinearLayoutManager(requireContext());
+        layout.setStackFromEnd(false);
+        mLogView.setLayoutManager(layout);
         mLogView.setAdapter(mLogAdapter);
         mLogView.setItemAnimator(null);
+        mLogView.setHasFixedSize(true);
+
+        mNewLinesChip.setOnClickListener(v -> {
+            mNewLineCount = 0;
+            mNewLinesChip.setVisibility(View.GONE);
+            mLogView.scrollToPosition(0);
+        });
+        mLogView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
+                LinearLayoutManager lm = (LinearLayoutManager) mLogView.getLayoutManager();
+                if (lm == null) {
+                    return;
+                }
+                int first = lm.findFirstCompletelyVisibleItemPosition();
+                if (first == 0) {
+                    if (!mIsAtTop) {
+                        mIsAtTop = true;
+                        mNewLineCount = 0;
+                        mNewLinesChip.setVisibility(View.GONE);
+                    }
+                } else {
+                    mIsAtTop = false;
+                }
+            }
+        });
 
         mServerSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (buttonView.isPressed()) {
@@ -156,6 +191,10 @@ public class RemoteFragment extends Fragment implements RemoteEventLog.Listener 
         mClearButton.setOnClickListener(v -> {
             RemoteEventLog.clear();
             mLogAdapter.clear();
+            setLatestLine(null);
+            mNewLineCount = 0;
+            mNewLinesChip.setVisibility(View.GONE);
+            mIsAtTop = true;
         });
 
         if (mAllowButton != null) {
@@ -166,6 +205,11 @@ public class RemoteFragment extends Fragment implements RemoteEventLog.Listener 
         }
 
         mLogAdapter.replaceAll(RemoteEventLog.snapshot());
+        setLatestLine(mLogAdapter.latestLine());
+        mIsAtTop = true;
+        mNewLineCount = 0;
+        mNewLinesChip.setVisibility(View.GONE);
+        mLogView.scrollToPosition(0);
         refreshStatus();
         refreshPendingApprovals();
 
@@ -188,23 +232,30 @@ public class RemoteFragment extends Fragment implements RemoteEventLog.Listener 
         RemoteEventLog.removeListener(mEventRelay);
     }
 
-    /** Each new line from the ring buffer lands at the bottom, auto-scrolled. */
+    /** Each new line lands at position 0 (top); auto-scroll to the top when already at it. */
     @Override
     public void onRemoteEvent(String line) {
-        boolean atBottom = isLastItemVisible();
-        mLogAdapter.append(line);
-        if (atBottom) {
-            mLogView.scrollToPosition(mLogAdapter.getItemCount() - 1);
+        mLogAdapter.prepend(line);
+        setLatestLine(line);
+        if (mIsAtTop) {
+            mLogView.scrollToPosition(0);
+            if (mNewLinesChip.getVisibility() == View.VISIBLE) {
+                mNewLineCount = 0;
+                mNewLinesChip.setVisibility(View.GONE);
+            }
+        } else {
+            mNewLineCount++;
+            mNewLinesChip.setText(getString(R.string.remotetail_log_new_lines, mNewLineCount));
+            mNewLinesChip.setVisibility(View.VISIBLE);
         }
     }
 
-    private boolean isLastItemVisible() {
-        LinearLayoutManager layout = (LinearLayoutManager) mLogView.getLayoutManager();
-        if (layout == null || mLogAdapter.getItemCount() == 0) {
-            return true;
+    private void setLatestLine(String line) {
+        if (line == null) {
+            mLatestLine.setText(getString(R.string.remotetail_log_empty));
+            return;
         }
-        int last = layout.findLastCompletelyVisibleItemPosition();
-        return last == RecyclerView.NO_POSITION || last >= mLogAdapter.getItemCount() - 2;
+        mLatestLine.setText(line);
     }
 
     /** Mirrors the live service state, including the reason a start failed. */
@@ -415,7 +466,7 @@ public class RemoteFragment extends Fragment implements RemoteEventLog.Listener 
         mLogView.postDelayed(this::refreshStatus, 600);
     }
 
-    /** Minimal log adapter: one string per line, newest appended at the end. */
+    /** Minimal log adapter: newest entry at position 0 so the latest line lands at the top. */
     private static class LogAdapter extends RecyclerView.Adapter<LogHolder> {
 
         private final List<String> mLines = new ArrayList<>();
@@ -423,15 +474,26 @@ public class RemoteFragment extends Fragment implements RemoteEventLog.Listener 
 
         void replaceAll(List<String> lines) {
             mLines.clear();
-            mLines.addAll(lines);
-            mPlaceholder = lines.isEmpty();
+            // RemoteEventLog.snapshot() returns oldest-first; flip so newest is at position 0.
+            for (int i = lines.size() - 1; i >= 0; i--) {
+                mLines.add(lines.get(i));
+            }
+            mPlaceholder = mLines.isEmpty();
             notifyDataSetChanged();
         }
 
-        void append(String line) {
+        void prepend(String line) {
             dropPlaceholder();
-            mLines.add(line);
-            notifyItemInserted(mLines.size() - 1);
+            mLines.add(0, line);
+            notifyItemInserted(0);
+        }
+
+        void dropPlaceholder() {
+            if (mPlaceholder) {
+                mPlaceholder = false;
+                mLines.clear();
+                notifyDataSetChanged();
+            }
         }
 
         void clear() {
@@ -440,13 +502,8 @@ public class RemoteFragment extends Fragment implements RemoteEventLog.Listener 
             notifyDataSetChanged();
         }
 
-        /** Removes the "no activity" placeholder once real events flow. */
-        void dropPlaceholder() {
-            if (mPlaceholder) {
-                mPlaceholder = false;
-                mLines.clear();
-                notifyDataSetChanged();
-            }
+        String latestLine() {
+            return mLines.isEmpty() ? null : mLines.get(0);
         }
 
         @NonNull

@@ -75,4 +75,6 @@
     <string name="remotetail_token_keep_hidden_title">Skip viewing the token?</string>
     <string name="remotetail_token_keep_hidden_message">The token is already generated and the server is ready to run. It can still be read from Settings > Remote access. Keep it hidden for now?</string>
     <string name="remotetail_token_keep_hidden_ok">Keep it hidden</string>
+    <string name="remotetail_log_empty">No activity yet</string>
+    <string name="remotetail_log_new_lines">New: %1$d</string>
 </resources>
