@@ -2,6 +2,8 @@
 
 RemoteTail turns an Android phone into a private, token-authenticated shell host on your tailnet. Install it on the phone, flip the switch, and any machine on your Tailscale network can open an authenticated TCP socket, run shell commands as the shell/Shizuku uid, push and install APKs, stream output, and drive the device UI — no USB cable, no wireless debugging, no public exposure.
 
+Because it ships with a ready-made agent skill, an AI agent pointed at a RemoteTail device can run the phone end-to-end: shell as uid 2000, push/install APKs, read and tap the UI, take screenshots for vision models, and do it all unattended — screen off, app backgrounded, from anywhere on the tailnet.
+
 It is built for people who administer Android devices they own or manage and want one small, auditable channel to do it from anywhere Tailscale reaches — including older phones without native ADB-over-Wi-Fi.
 
 **Task-oriented walkthroughs** live in [`docs/`](docs/README.md): using RemoteTail as an adb-debugging substitute, deploying an APK, driving the on-device UI, and day-to-day device admin over the tailnet.
@@ -73,6 +75,19 @@ First run:
 ## Wire protocol in one paragraph
 
 `RT01` frames: 4-byte magic, then big-endian u32 flags (bit0 JSON, bit1 binary, bit2 FIN), then big-endian u32 payload length. First frame is `{"token":"..."}`. Server replies `{"status":"ok","message":"authenticated"}`. Then `shell`, `push`, `keep_awake`, `hello`, and `ui_*` verbs apply; shell output streams as binary frames terminated by `{"status":"done","exit":"N"}`. Full framing and verb reference: [`skill/references/protocol.md`](skill/references/protocol.md).
+
+## Let an AI agent drive your phone
+
+RemoteTail ships with a ready-made agent skill (`skill/` — source of truth) and a set of host-side RT01 client scripts, so an AI agent with the skill installed can drive the phone end-to-end, without USB and without wireless debugging:
+
+- **Run shell commands as shell (uid 2000)** — `pm`, `am`, `logcat`, `wm`, `input`, `dumpsys`, `screencap`, file ops, all as one frame over the tailnet. This is a drop-in adb substitute for debugging and ops work.
+- **Push and install APKs** — one round trip from build to on-device install, verified by md5 and `dumpsys package`.
+- **Drive the UI itself** — tap buttons, read the foreground tree, grant permissions, flip settings, launch apps, and take screenshots for vision models. Reacts to screens that exist only on the phone.
+- **Unattended device admin** — battery, storage, keep-awake, reboots, notifications, all from anywhere on the tailnet.
+
+Because the shell channel keeps working with the app backgrounded and the screen off, the agent can act when you are not near the phone. With UI control enabled (and the accessibility service on), it can also tap through the screen. The in-app kill switch, whitelist mode, and `allowBackup=false` keep that power contained to your own devices and your own tailnet.
+
+See [`docs/adb-substitute.md`](docs/adb-substitute.md) for the adb-mapping table and [`skill/SKILL.md`](skill/SKILL.md) for the agent-side playbook.
 
 ## For agents
 
