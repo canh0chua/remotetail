@@ -17,7 +17,8 @@ A connection is authenticated by its first frame: `{"token":"<token>"}`. The ser
 Send a JSON frame with `"type"`:
 
 - `shell` — `{"type":"shell","command":"<cmd>"}` → binary output frames, then `{"status":"done","exit":"N"}`.
-- `push` — `{"type":"push","path":""}` then **one** binary frame with the whole file. Empty `path` stores into the app's external cache (`uploadTarget()`); any other path is validated and rejected if unwritable. Reply `{"status":"stored","path":"..."}`; the server then runs `cat <stored> | pm install -r -d -S <size>` itself.
+- `push` — `{"type":"push","path":""}` then **one** binary frame with the whole file.
+- `pull` — `{"type":"pull","path":"<abs path>"}`. Server streams `cat <path>` as binary frames through the same binary shell channel, ending with a JSON `{"status":"done","exit":"N"}`. The client writes binary frames verbatim; do NOT base64 over shell (it HTML-escapes and desyncs on large files).
 - `hello` — `{"type":"hello"}` → `{"status":"ok","message":"hello","capabilities":{"ui":<bool>,"keep_awake":<bool>}}` (plus optional `"addresses":{"tailscale":<ip-or-null>,"lan":[<ip>,...]}` and `"scope":<0|1|2>` on builds that include the roaming change: 0=tailscale, 1=all, 2=lan). `capabilities.ui` reflects the in-app UI-control toggle only; the accessibility service can still be off (see error strings in `ui-control.md`). The `addresses` block is what the agent uses to populate `wifi_hosts` in nodes.yaml; agents must tolerate its absence (older APKs) and fall back to `ip -4 -o addr show` over the shell channel. `scope` tells the agent whether LAN clients can even connect (0 = Tailscale-only, LAN probes will be refused).
 - `keep_awake` — toggle wake lock.
 - `ui_*` — accessibility node-tree verbs (`ui_capabilities`, `ui_tree`, `ui_click`, `ui_action`, `ui_set_text`, `ui_tap`, `ui_swipe`, `ui_global`, `ui_wait_idle`, `ui_launch`). See `ui-automation.md`.

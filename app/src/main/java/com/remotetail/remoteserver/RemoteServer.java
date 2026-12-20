@@ -424,6 +424,8 @@ final class RemoteServer {
                     String type = Json.miniField(json, "type");
                     if ("shell".equals(type)) {
                         handleShell(Json.miniField(json, "command"));
+                    } else if ("pull".equals(type)) {
+                        handlePull(Json.miniField(json, "path"));
                     } else if ("push".equals(type)) {
                         // The frame immediately following a push request is
                         // the file payload; it must be binary. Read it here
@@ -581,6 +583,52 @@ final class RemoteServer {
                 @Override
                 public void onFinished(int exitCode) {
                     RemoteEventLog.post("command finished, exit=" + exitCode);
+                    try {
+                        Protocol.writeJson(mOut, "{\"status\":\"done\",\"exit\":\""
+                                + exitCode + "\"}");
+                    } catch (IOException e) {
+                        forceDisconnect();
+                    }
+                }
+            });
+        }
+
+        /**
+         * Streams a file back to the client over the wire.
+         *
+         * The bytes go out as binary frames, exactly like shell output but
+         * with no HTML-escape and no line-splitting: the shell runner HTML-
+         * escapes every line, and a large file desyncs that stream. The pull
+         * path uses the binary shell channel instead, which relays raw bytes,
+         * so the APK comes through bit-for-bit. The final frame is always a
+         * JSON status so the client can tell when the transfer is done.
+         */
+        private void handlePull(final String path) {
+            if (path == null || path.trim().isEmpty()) {
+                try {
+                    sendError("missing path");
+                } catch (IOException ignored) {
+                }
+                return;
+            }
+            final String trimmed = path.trim();
+            RemoteEventLog.post(peer + " pull " + trimmed);
+            ShizukuRunner.execBinary("cat " + shellQuote(trimmed), new ShizukuRunner.BinaryCallback() {
+                @Override
+                public void onChunk(byte[] bytes) {
+                    if (bytes == null || bytes.length == 0) {
+                        return;
+                    }
+                    try {
+                        Protocol.writeBinary(mOut, bytes);
+                    } catch (IOException e) {
+                        forceDisconnect();
+                    }
+                }
+
+                @Override
+                public void onFinished(int exitCode) {
+                    RemoteEventLog.post("pull finished, exit=" + exitCode);
                     try {
                         Protocol.writeJson(mOut, "{\"status\":\"done\",\"exit\":\""
                                 + exitCode + "\"}");

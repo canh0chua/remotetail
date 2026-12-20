@@ -11,6 +11,7 @@ import android.os.RemoteException;
 import android.util.Log;
 import android.widget.Toast;
 
+
 import java.util.List;
 
 import com.remotetail.BuildConfig;
@@ -37,6 +38,12 @@ public final class ShizukuRunner {
 
     interface Callback {
         void onOutput(String line, boolean stderr);
+
+        void onFinished(int exitCode);
+    }
+
+    interface BinaryCallback {
+        void onChunk(byte[] bytes);
 
         void onFinished(int exitCode);
     }
@@ -169,6 +176,54 @@ public final class ShizukuRunner {
                             callback.onFinished(exitCode);
                         }
                     });
+                } catch (RemoteException e) {
+                    callback.onFinished(-1);
+                }
+            }
+        });
+    }
+
+    /**
+     * Executes one command and streams raw stdout bytes.
+     *
+     * Same uid-2000 UserService channel as exec(); the difference is framing:
+     * instead of HTML-escaped lines, the callback receives binary chunks so
+     * the caller can relay them as RT01 binary frames without re-encoding.
+     * stderr is drained but not forwarded (the binary channel only cares about stdout).
+     */
+    static void execBinary(final String command, final BinaryCallback callback) {
+        Context context = AppContextHolder.get();
+        if (context != null) {
+            String reason = unavailableReason(context);
+            if (reason != null) {
+                Log.w(TAG, "cannot run binary command: " + reason);
+                callback.onFinished(-2);
+                return;
+            }
+        }
+        ensureService(new Runnable() {
+            @Override
+            public void run() {
+                com.remotetail.IShellService service = sService;
+                if (service == null) {
+                    callback.onFinished(-1);
+                    return;
+                }
+                try {
+                    service.runCommandBinary(command,
+                            new com.remotetail.IShellBinaryCallback.Stub() {
+                                @Override
+                                public void onChunk(byte[] bytes) {
+                                    if (bytes != null) {
+                                        callback.onChunk(bytes);
+                                    }
+                                }
+
+                                @Override
+                                public void onFinished(int exitCode) {
+                                    callback.onFinished(exitCode);
+                                }
+                            });
                 } catch (RemoteException e) {
                     callback.onFinished(-1);
                 }

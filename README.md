@@ -31,6 +31,7 @@ It is built for people who administer Android devices they own or manage and wan
 
 - Authenticated remote shell with streamed output and exit-code reporting
 - APK push + install in one round trip (store-then-install)
+- APK pull: stream any file off the phone as binary frames (`pull` verb + `rt_pull.py`)
 - Single-screen dashboard: server switch, scope selector, uptime, connected peers, live activity log
 - Three bind scopes: Tailscale only, LAN, or all interfaces (all-interfaces is for testing; Tailscale is the sane default)
 - Whitelist mode with per-peer approve/deny, plus an auto-allow toggle for `100.64.0.0/10` tailnet peers
@@ -74,7 +75,7 @@ First run:
 
 ## Wire protocol in one paragraph
 
-`RT01` frames: 4-byte magic, then big-endian u32 flags (bit0 JSON, bit1 binary, bit2 FIN), then big-endian u32 payload length. First frame is `{"token":"..."}`. Server replies `{"status":"ok","message":"authenticated"}`. Then `shell`, `push`, `keep_awake`, `hello`, and `ui_*` verbs apply; shell output streams as binary frames terminated by `{"status":"done","exit":"N"}`. Full framing and verb reference: [`skill/references/protocol.md`](skill/references/protocol.md).
+`RT01` frames: 4-byte magic, then big-endian u32 flags (bit0 JSON, bit1 binary, bit2 FIN), then big-endian u32 payload length. First frame is `{"token":"..."}`. Server replies `{"status":"ok","message":"authenticated"}`. Then `shell`, `push`, `pull`, `keep_awake`, `hello`, and `ui_*` verbs apply; shell and pull output streams as binary frames terminated by `{"status":"done","exit":"N"}`. Full framing and verb reference: [`skill/references/protocol.md`](skill/references/protocol.md).
 
 ## Let an AI agent drive your phone
 

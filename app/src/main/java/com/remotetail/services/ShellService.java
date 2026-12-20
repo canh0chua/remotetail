@@ -4,6 +4,7 @@ import android.os.RemoteException;
 
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import com.remotetail.utils.Utils;
 import com.remotetail.IShellCallback;
+import com.remotetail.IShellBinaryCallback;
 import com.remotetail.IShellService;
 
 public class ShellService extends IShellService.Stub {
@@ -164,6 +166,63 @@ public class ShellService extends IShellService.Stub {
         } catch (Exception ignored) {
         }
         batch.clear();
+    }
+
+
+    @Override
+    public void runCommandBinary(String command, IShellBinaryCallback callback) {
+        new Thread(() -> {
+            try {
+                mProcess = Runtime.getRuntime().exec(
+                        new String[] {"sh", "-c", command}, null, new File(mDir)
+                );
+                InputStream input = mProcess.getInputStream();
+                InputStream error = mProcess.getErrorStream();
+
+                // Drain stderr on its own thread: the pipe buffer is 64 KB, so a
+                // process blocked writing to a full stderr never reaches EOF on stdout.
+                Thread errorThread = new Thread(() -> {
+                    try {
+                        byte[] buf = new byte[8192];
+                        int n;
+                        // Discard bytes but keep draining so the process never hangs.
+                        // (stderr text is not forwarded on the binary channel;
+                        // the client only cares about stdout.)
+                        while ((n = error.read(buf)) >= 0) {
+                        }
+                    } catch (Exception ignored) {
+                    }
+                });
+                errorThread.start();
+
+                byte[] buf = new byte[65536];
+                int n;
+                while ((n = input.read(buf)) >= 0) {
+                    if (n == 0) continue;
+                    byte[] chunk = new byte[n];
+                    System.arraycopy(buf, 0, chunk, 0, n);
+                    try {
+                        callback.onChunk(chunk);
+                    } catch (Exception ignored) {
+                        // A failed callback must never stop us draining the pipe;
+                        // otherwise the process blocks on a full buffer and never exits.
+                    }
+                }
+
+                errorThread.join();
+                int exit = mProcess.waitFor();
+
+                if (command.startsWith("cd ")) {
+                    mDir = getDir(command);
+                }
+
+                callback.onFinished(exit);
+            } catch (Exception e) {
+                try {
+                    callback.onFinished(-1);
+                } catch (RemoteException ignored) {}
+            }
+        }).start();
     }
 
     private static String getDir(String command) {
