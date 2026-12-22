@@ -92,11 +92,20 @@ def load_nodes():
 
 def resolve(host_arg, token_arg):
     """Resolve (host, port, token) from argv/env/nodes.yaml. No defaults
-    except port 5555. Returns (host, port, token) with '' for missing."""
+    except port 5555. Returns (host, port, token) with '' for missing.
+
+    Supports 'host:port' combined format for Tailscale addresses.
+    """
+    import re
     nodes = load_nodes()
     node = nodes[0] if nodes else {}
-    host = host_arg or os.environ.get("RT_HOST", "") or node.get("host", "")
-    port_s = os.environ.get("RT_PORT", "") or node.get("port", "") or str(PORT)
+    host_raw = host_arg or os.environ.get("RT_HOST", "") or node.get("host", "")
+    # Parse combined host:port format (e.g., "100.97.30.56:5555")
+    if ":" in host_raw and not host_raw.count(".") == 3:  # IPv4 has 3 dots
+        parts = host_raw.rsplit(":", 1)
+        host_raw, port_s = parts[0], parts[1]
+    else:
+        port_s = os.environ.get("RT_PORT", "") or node.get("port", "") or str(PORT)
     try:
         port = int(port_s)
     except ValueError:
@@ -106,7 +115,7 @@ def resolve(host_arg, token_arg):
              or node.get("token", ""))
     if token and "FILL ME" in token:
         token = ""
-    return host, port, token
+    return host_raw, port, token
 
 
 def send_frame(sock, flags, payload=b""):
