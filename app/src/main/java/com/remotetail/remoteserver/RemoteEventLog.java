@@ -45,7 +45,6 @@ public final class RemoteEventLog {
         if (message == null) {
             return;
         }
-        Log.i("RemoteTail", message);
         final String line = TS.format(new Date()) + "  " + message;
         final List<Listener> copy;
         synchronized (LOCK) {
