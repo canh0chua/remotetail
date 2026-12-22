@@ -28,8 +28,8 @@ android {
         applicationId "com.remotetail"
         minSdk 24
         targetSdk 37
-        versionCode 39
-        versionName "v0.39"
+        versionCode 40
+        versionName "v0.40"
     }
 
     buildTypes {
